@@ -59,3 +59,52 @@ class ChartLibrary:
         fig = px.histogram(df, x=x, title=title,
                            color_discrete_sequence=[ChartLibrary.COLORS['primary']])
         return ChartLibrary.apply_theme(fig)
+
+    @staticmethod
+    def box_chart(df, x, y, title):
+        fig = px.box(df, x=x, y=y, title=title,
+                     color_discrete_sequence=[ChartLibrary.COLORS['primary']])
+        return ChartLibrary.apply_theme(fig)
+
+    @staticmethod
+    def area_chart(df, x, y, title):
+        fig = px.area(df, x=x, y=y, title=title,
+                      color_discrete_sequence=[ChartLibrary.COLORS['secondary']])
+        return ChartLibrary.apply_theme(fig)
+
+    @staticmethod
+    def heatmap(df, x, y, title, z=None):
+        if x is None and y is None:
+            fig = px.imshow(
+                df,
+                text_auto=True,
+                aspect='auto',
+                title=title,
+                color_continuous_scale=ChartLibrary.PALETTE
+            )
+        else:
+            fig = px.density_heatmap(
+                df,
+                x=x,
+                y=y,
+                z=z,
+                title=title,
+                color_continuous_scale=ChartLibrary.PALETTE
+            )
+        return ChartLibrary.apply_theme(fig)
+
+    @staticmethod
+    def create_chart(chart_type, df, x=None, y=None, title='Generated Visual', z=None):
+        """Dispatch chart creation uniformly based on chart_type."""
+        builders = {
+            'bar': lambda: ChartLibrary.bar_chart(df, x, y, title),
+            'line': lambda: ChartLibrary.line_chart(df, x, y, title),
+            'scatter': lambda: ChartLibrary.scatter_plot(df, x, y, title),
+            'pie': lambda: ChartLibrary.pie_chart(df, x, y, title),
+            'histogram': lambda: ChartLibrary.histogram(df, x, title),
+            'box': lambda: ChartLibrary.box_chart(df, x, y, title),
+            'area': lambda: ChartLibrary.area_chart(df, x, y, title),
+            'heatmap': lambda: ChartLibrary.heatmap(df, x, y, title, z=z),
+        }
+        builder = builders.get(chart_type, builders['bar'])
+        return builder()
