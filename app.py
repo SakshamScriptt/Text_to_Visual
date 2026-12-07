@@ -2,6 +2,7 @@ import io
 import json
 import os
 import re
+import time
 import pandas as pd
 import streamlit as st
 from google import genai
@@ -120,24 +121,43 @@ def render_metric_card(label: str, value: str) -> None:
     )
 
 
+def _is_transient_error(error_text: str) -> bool:
+    """Return True for temporary overload or rate-limit API errors."""
+    markers = ("503", "UNAVAILABLE", "high demand", "429", "RESOURCE_EXHAUSTED")
+    lower = error_text.lower()
+    return any(m.lower() in lower for m in markers)
+
+
 def call_gemini(prompt: str) -> str:
-    """Send a prompt to the selected Gemini model and return text output."""
+    """Send a prompt to Gemini with retry and automatic fallback on 503/overload."""
     api_key = st.session_state.get("api_key") or os.getenv("GOOGLE_API_KEY")
     if not api_key:
         return json.dumps({
             "error": "Missing API Key. Please provide it in the sidebar."
         })
 
-    model_name = st.session_state.get("model_name", MODEL_OPTIONS[0])
-    try:
-        client = genai.Client(api_key=api_key)
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt
-        )
-        return response.text
-    except Exception as e:
-        return json.dumps({"error": str(e)})
+    selected = st.session_state.get("model_name", MODEL_OPTIONS[0])
+    candidates = [selected] + [m for m in MODEL_OPTIONS if m != selected]
+    client = genai.Client(api_key=api_key)
+    last_error = ""
+
+    for idx, model_name in enumerate(candidates):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt
+            )
+            return response.text
+        except Exception as e:
+            last_error = str(e)
+            if not _is_transient_error(last_error):
+                return json.dumps({"error": last_error})
+            if idx == 0:
+                time.sleep(1.0)
+
+    return json.dumps({
+        "error": f"All Gemini models are temporarily busy. Please try again in a moment. ({last_error})"
+    })
 
 
 def safe_filename(title: str) -> str:
