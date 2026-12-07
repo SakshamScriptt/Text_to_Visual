@@ -1,7 +1,11 @@
 # 📊 Text to Visual
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://texttovisual-gwmjdhmumk5ogxw4mgqjpg.streamlit.app/)
+
 > **Ask questions in plain English. Get instant charts and insights.**  
 > An AI-powered data exploration web app that turns any CSV or Excel dataset into interactive Plotly visualizations, Pandas transformations, and concise AI insights using Google Gemini.
+
+**🚀 Live Demo:** [https://texttovisual-gwmjdhmumk5ogxw4mgqjpg.streamlit.app/](https://texttovisual-gwmjdhmumk5ogxw4mgqjpg.streamlit.app/)
 
 ---
 
@@ -170,6 +174,8 @@ streamlit run app.py
 ## ☁️ Free Deployment Options
 
 ### Option 1: Streamlit Community Cloud (Recommended)
+> **Live Deployment:** [https://texttovisual-gwmjdhmumk5ogxw4mgqjpg.streamlit.app/](https://texttovisual-gwmjdhmumk5ogxw4mgqjpg.streamlit.app/)
+
 1. Push this repository to **GitHub**.
 2. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
 3. Click **Create app** → select your repository, branch `main`, and main file `app.py`.
